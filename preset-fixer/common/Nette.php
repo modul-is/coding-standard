@@ -8,7 +8,7 @@ return [
 	'new_with_parentheses' => false, // new stdClass
 	'single_line_after_imports' => false, // Nette uses two empty lines
 	'blank_line_after_namespace' => false,
-	'ordered_imports' => true, // Use statements are alphabetically ordered
+	'ordered_imports' => ['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'alpha'], // consistent with SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses
 	'blank_line_between_import_groups' => false,
 	'declare_equal_normalize' => false,
 
