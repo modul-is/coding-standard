@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace ModulIS\Fixer\Whitespace;
 
 use PhpCsFixer\AbstractFixer;
+use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Tokens;
 
-final class LoopWhitespaceFixer extends AbstractFixer
+final class LoopWhitespaceFixer extends AbstractFixer implements WhitespacesAwareFixerInterface
 {
 	/**
 	 * {@inheritdoc}
@@ -69,15 +70,16 @@ if ($a)
 	 */
 	protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
 	{
+		$eol = $this->whitespacesConfig->getLineEnding();
 		$content = $tokens->generateCode();
 
 		// Add newline after }
-		$newContent = preg_replace('/^([ \t]*)}\s*(?=(elseif|else)\b)/mu', '$1}' . PHP_EOL . '$1', $content);
+		$newContent = preg_replace('/^([ \t]*)}\s*(?=(elseif|else)\b)/mu', '$1}' . $eol . '$1', $content);
 
 		// Add newline before {
 		$newContent = preg_replace(
 			'~^([ \t]*)(if|elseif|else|for|foreach|while|switch)(\s*\((?>[^()]+|\([^()]*\))*\))?[ \t]*(?!\n)\{~mxu',
-			'$1$2$3' . PHP_EOL . '$1{',
+			'$1$2$3' . $eol . '$1{',
 			$newContent
 		);
 

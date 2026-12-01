@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace ModulIS\Fixer\ClassNotation;
 
 use PhpCsFixer\AbstractFixer;
+use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Tokens;
 
-final class Php8EntityPropertyFixer extends AbstractFixer
+final class Php8EntityPropertyFixer extends AbstractFixer implements WhitespacesAwareFixerInterface
 {
 	/**
 	 * {@inheritdoc}
@@ -60,6 +61,7 @@ class ValidEntity extends \ModulIS\Entity
 	 */
 	protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
 	{
+		$eol = $this->whitespacesConfig->getLineEnding();
 		$content = $tokens->generateCode();
 
 		$propertyPattern = '/\/\*\*(?:\R[ \t]*\*[ \t]*@(?:property(?:-read)?)[ \t\S]*)+\R[ \t]*\*\/\R/';
@@ -92,7 +94,7 @@ class ValidEntity extends \ModulIS\Entity
 					$match[2] = strpos($match[2], 'null') !== false ? '\Nette\Utils\DateTime|null' : '\Nette\Utils\DateTime';
 				}
 
-				$annotationArray[] = ($match[1] === 'property-read' ? '#[\ModulIS\Attribute\ReadonlyProperty]' . PHP_EOL . "\t" : null) . 'public ' . $match[2] . ' ' . trim($match[3]) . ';';
+				$annotationArray[] = ($match[1] === 'property-read' ? '#[\ModulIS\Attribute\ReadonlyProperty]' . $eol . "\t" : null) . 'public ' . $match[2] . ' ' . trim($match[3]) . ';';
 			}
 		}
 
@@ -108,7 +110,7 @@ class ValidEntity extends \ModulIS\Entity
 			return;
 		}
 
-		$content = Preg::replace($classPattern, $class[1] . PHP_EOL . "\t" . implode(PHP_EOL . PHP_EOL . "\t", $annotationArray) . ($class[3] === '}' ? PHP_EOL : PHP_EOL . PHP_EOL . "\t") . $class[3], $content);
+		$content = Preg::replace($classPattern, $class[1] . $eol . "\t" . implode($eol . $eol . "\t", $annotationArray) . ($class[3] === '}' ? $eol : $eol . $eol . "\t") . $class[3], $content);
 		$content = Preg::replace($propertyPattern, '', $content);
 
 		$tokens->setCode($content);
