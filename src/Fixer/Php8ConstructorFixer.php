@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace ModulIS\Fixer\ClassNotation;
 
 use PhpCsFixer\AbstractFixer;
+use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Tokens;
 
-final class Php8ConstructorFixer extends AbstractFixer
+final class Php8ConstructorFixer extends AbstractFixer implements WhitespacesAwareFixerInterface
 {
 	/**
 	 * {@inheritdoc}
@@ -59,6 +60,7 @@ public function __construct
 	 */
 	protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
 	{
+		$eol = $this->whitespacesConfig->getLineEnding();
 		$content = $tokens->generateCode();
 
 		$propertyPattern = '/(#\[[\w\\\\]+\])?\s*((?:public|protected|private) )((?:[\w\\\\?|]+) )?\$(\w+);/';
@@ -95,7 +97,7 @@ public function __construct
 					{
 						$content = str_replace($data['match'], '', $content);
 						$content = str_replace($data['type'] . '$' . $name, $data['scope'] . $data['type'] . '$' . $name, $content);
-						$content = str_replace("\t\t" . '$this->' . $name . ' = $' . $name . ';' . PHP_EOL, '', $content);
+						$content = str_replace("\t\t" . '$this->' . $name . ' = $' . $name . ';' . $eol, '', $content);
 					}
 				}
 

@@ -28,7 +28,7 @@ $config->registerCustomFixers([
 $config->registerCustomFixers(new PhpCsFixerCustomFixers\Fixers);
 $config->setUsingCache(false);
 $config->setIndent("\t");
-$config->setLineEnding(PHP_EOL);
+$config->setLineEnding("\n");
 $config->setRiskyAllowed(true);
 $config->setFinder($files);
 

@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace ModulIS\Fixer\ClassNotation;
 
 use PhpCsFixer\AbstractFixer;
+use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Tokens;
 
-final class Php8ClassPropertyFixer extends AbstractFixer
+final class Php8ClassPropertyFixer extends AbstractFixer implements WhitespacesAwareFixerInterface
 {
 	/**
 	 * {@inheritdoc}
@@ -71,6 +72,7 @@ class ValidPresenter extends Presenter
 	 */
 	protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
 	{
+		$eol = $this->whitespacesConfig->getLineEnding();
 		$content = $tokens->generateCode();
 
 		$globalAttributeArray = [];
@@ -120,7 +122,7 @@ class ValidPresenter extends Presenter
 
 			if($attributeArray)
 			{
-				$output .= '#[' . implode(', ', $attributeArray) . ']' . PHP_EOL . "\t";
+				$output .= '#[' . implode(', ', $attributeArray) . ']' . $eol . "\t";
 			}
 
 			$output .= $property[2] . ' ';
@@ -144,7 +146,7 @@ class ValidPresenter extends Presenter
 			if(isset($path) && strpos($content, 'use ' . $path) === false)
 			{
 				Preg::match($usePattern, $content, $matches);
-				$content = Preg::replace($usePattern, $matches[1] . 'use ' . $path . ';' . PHP_EOL . ($matches[2] ?? PHP_EOL), $content);
+				$content = Preg::replace($usePattern, $matches[1] . 'use ' . $path . ';' . $eol . ($matches[2] ?? $eol), $content);
 			}
 		}
 
